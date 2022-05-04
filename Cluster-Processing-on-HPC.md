@@ -82,25 +82,6 @@ IFS=$OLDIFS
 ```
 #!/bin/bash -l
 
-INPUT=/home/postit/ClusterAnalysis/counties.txt
-
-OLDIFS=$IFS
-IFS=','
-[ ! -f $INPUT ] && { echo "$INPUT file not found"; exit 99; }
-
-while IFS=, read -r name
-do
-    echo "$name"
-
-    export COUNTY_NAME=$name
-
-    sbatch process-counties-processor.sh
-done < $INPUT
-
-IFS=$OLDIFS
-postit@farm:~/ClusterAnalysis$ cat process-counties-processor.sh 
-#!/bin/bash -l
-
 # setting name of job
 #SBATCH --job-name=spatialAnalysis
 
