@@ -56,6 +56,82 @@ Run `CreateCountiesCsv.r` to create a file `counties.txt` which has one line for
 
 Now we have all files prepared and are ready to start the bulk of processing.  Run `sh process-counties-runner.sh` which will read in the previously created `counties.txt` file and kick off one `sbatch` job for each county.  This job will run the main `CountiesAnalysis.r` script for a given county, placing the final result in to the working directory when finished.
 
+### process-counties-runner.sh
+```
+#!/bin/bash -l
+
+INPUT=/home/postit/ClusterAnalysis/counties.txt
+
+OLDIFS=$IFS
+IFS=','
+[ ! -f $INPUT ] && { echo "$INPUT file not found"; exit 99; }
+
+while IFS=, read -r name
+do
+    echo "$name"
+
+    export COUNTY_NAME=$name
+
+    sbatch process-counties-processor.sh
+done < $INPUT
+
+IFS=$OLDIFS
+```
+
+### process-counties-processor.sh
+```
+#!/bin/bash -l
+
+INPUT=/home/postit/ClusterAnalysis/counties.txt
+
+OLDIFS=$IFS
+IFS=','
+[ ! -f $INPUT ] && { echo "$INPUT file not found"; exit 99; }
+
+while IFS=, read -r name
+do
+    echo "$name"
+
+    export COUNTY_NAME=$name
+
+    sbatch process-counties-processor.sh
+done < $INPUT
+
+IFS=$OLDIFS
+postit@farm:~/ClusterAnalysis$ cat process-counties-processor.sh 
+#!/bin/bash -l
+
+# setting name of job
+#SBATCH --job-name=spatialAnalysis
+
+# setting home directory
+#SBATCH -D /home/postit/ClusterAnalysis
+
+# standard out and Standard Error output files with the job number in the name.
+#SBATCH -o slurm-spatial-analysis-%j.output
+#SBATCH -e slurm-spatial-analysis-%j.output
+
+# setting medium priority
+#SBATCH -p med2
+
+# Ask for enough memory to hold our rasters
+#SBATCH --mem 32G
+
+# setting the max time
+#SBATCH -t 02:01:00
+
+# load R
+module load R/3.6.3
+
+# now for our actual job!
+
+# TODO: migrate to scratch 
+
+# Set your variables
+
+srun Rscript /home/postit/ClusterAnalysis/CountyAnalysis.r
+```
+
 TODO 4/7:
 Update R script to read from env variables for county name
 Write process counties job runner
