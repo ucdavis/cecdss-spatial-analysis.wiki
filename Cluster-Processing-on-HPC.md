@@ -14,6 +14,40 @@ Download all overlay rasters, the cluster raster, and the county projection shap
 
 Can be run later, but I prefer to re-project the F3 data up-front since it only needs to be done once.  Run `ProjectionBatch.r`, which just takes all *.tif files in the `BiomassRasters` directory and converts the projection and places the resulting files in the working directory.
 
+```
+#!/bin/bash -l
+
+# setting name of job
+#SBATCH --job-name=spatialProjection
+
+# setting home directory
+#SBATCH -D /home/postit/ClusterAnalysis
+
+# standard out and Standard Error output files with the job number in the name.
+#SBATCH -o slurm-spatial-projection-%j.output
+#SBATCH -e slurm-spatial-projection-%j.output
+
+# setting medium priority
+#SBATCH -p med2
+
+# Ask for enough memory to hold our rasters
+#SBATCH --mem 100G
+
+# Run single task (share mem) on multiple CPUs
+#SBATCH --ntasks 1
+#SBATCH --cpus-per-task 65
+
+# setting the max time
+#SBATCH -t 8:01:00
+
+# now running the actual script!
+
+# load R
+module load R/3.6.3
+
+srun Rscript /home/postit/ClusterAnalysis/ProjectionBatch.r
+```
+
 ## Step 4: Get county info
 
 Run `CreateCountiesCsv.r` to create a file `counties.txt` which has one line for each county. Can be skipped if in certain environments (local, or on a single large machine).  Useful if running multiple parallel jobs on an HPC cluster.
