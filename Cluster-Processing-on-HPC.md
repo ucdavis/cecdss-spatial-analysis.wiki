@@ -112,8 +112,3 @@ module load R/3.6.3
 
 srun Rscript /home/postit/ClusterAnalysis/CountyAnalysis.r
 ```
-
-TODO 4/7:
-Update R script to read from env variables for county name
-Write process counties job runner
-Use scratch directory instead of temp?
